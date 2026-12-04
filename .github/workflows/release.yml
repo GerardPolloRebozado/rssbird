@@ -1,0 +1,11 @@
+name: Release files
+on: release
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: zip -r rssbird-${{ github.event.release.tag_name }}.xpi . -x ".git/*" -x ".github/*"
+      - uses: actions/upload-artifact@v3
+        with:
+          name: rssbird-${{ github.event.release.tag_name }}.xpi

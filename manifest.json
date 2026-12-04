@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "RSSBird",
+  "description": "An RSS feed reader extension for Thunderbird that is compatible with the Google reader API.",
+  "version": "1.0.0",
+  "author": "gerardPolloRebozado",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "rssbird@gerarddupre.dev",
+      "strict_min_version": "128.0"
+    }
+  },
+  "permissions": ["storage"],
+  "host_permissions": ["https://*/*", "http://*/*"],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "icons": {
+    "64": "rss.svg",
+    "32": "rss.svg",
+    "16": "rss.svg"
+  }
+}
