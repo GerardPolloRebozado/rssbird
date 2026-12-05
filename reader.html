@@ -1,171 +1,317 @@
 <!doctype html>
 <html lang="en" data-theme="system">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RSSBird</title>
-    <link rel="stylesheet" href="reader.css" />
-  </head>
-  <body>
-    <div class="app-shell">
-      <header class="toolbar">
-        <div class="toolbar-group">
-          <button id="btn-refresh" class="tb-btn tb-btn-primary" title="Refresh feeds (r)">
-            <span class="icon" data-icon="refresh-cw" data-icon-size="14"></span>
-            <span>Get Feeds</span>
-          </button>
-          <button id="btn-mark-all-read" class="tb-btn" title="Mark all items in current view as read">
-            <span class="icon" data-icon="check-check" data-icon-size="14"></span>
-            <span>Mark All Read</span>
-          </button>
-        </div>
-
-        <div class="toolbar-group filter-group" role="group" aria-label="Filter by read status">
-          <button class="filter-pill" data-filter="all">All</button>
-          <button class="filter-pill active" data-filter="unread">Unread</button>
-          <button class="filter-pill" data-filter="read">Read</button>
-        </div>
-
-        <div class="toolbar-group toolbar-search">
-          <input
-            id="search-input"
-            type="search"
-            placeholder="Quick Filter articles..."
-            aria-label="Quick Filter articles"
-          />
-        </div>
-
-        <div class="toolbar-group toolbar-right">
-          <button id="btn-theme" class="tb-btn" title="Switch theme (System / Light / Dark)">
-            <span id="theme-icon" class="icon" data-icon="monitor" data-icon-size="14"></span>
-            <span id="theme-label">System</span>
-          </button>
-          <button id="btn-settings" class="tb-btn" title="Server Settings">
-            <span class="icon" data-icon="settings" data-icon-size="14"></span>
-            <span>Settings</span>
-          </button>
-        </div>
-      </header>
-
-      <div id="status-banner" class="status-banner hidden" role="status">
-        <span id="status-message"></span>
-        <button id="btn-dismiss-status" class="icon-btn" aria-label="Dismiss message">
-          <span class="icon" data-icon="x" data-icon-size="14"></span>
-        </button>
-      </div>
-
-      <main class="three-pane">
-        <aside id="folder-pane" class="pane folder-pane" aria-label="Categories and Feeds">
-          <div class="pane-header">
-            <span>Feeds</span>
-          </div>
-          <nav id="folder-tree" class="folder-tree"></nav>
-        </aside>
-
-        <div class="splitter" data-splitter="sidebar" role="separator" aria-orientation="vertical"></div>
-
-        <section id="list-pane" class="pane list-pane" aria-label="Article List">
-          <div class="pane-header list-header">
-            <span id="active-stream-title" class="stream-title">All Feeds</span>
-            <span id="article-count" class="count-meta">0 items</span>
-          </div>
-          <div id="article-list" class="article-list" tabindex="0"></div>
-          <div id="load-more-container" class="load-more-container hidden">
-            <button id="btn-load-more" class="tb-btn">Load more</button>
-          </div>
-        </section>
-
-        <div class="splitter" data-splitter="list" role="separator" aria-orientation="vertical"></div>
-
-        <section id="reading-pane" class="pane reading-pane" aria-label="Article Reader">
-          <div id="reading-empty" class="reading-empty">
-            <div class="empty-card">
-              <h2>Select an article to read</h2>
-              <p>Use <kbd>j</kbd>/<kbd>k</kbd> or arrow keys to navigate, <kbd>m</kbd> to toggle read/unread, and <kbd>r</kbd> to refresh.</p>
-            </div>
-          </div>
-
-          <article id="article-view" class="article-view hidden">
-            <header class="article-header">
-              <div class="article-header-top">
-                <h1 id="article-title" class="article-title"></h1>
-                <div class="article-actions">
-                  <button id="btn-toggle-read" class="tb-btn" title="Toggle read/unread (m)">
-                    Mark as Unread
-                  </button>
-                  <a
-                    id="btn-open-external"
-                    class="tb-btn tb-btn-primary"
-                    href="#"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <span>Open in Browser</span>
-                    <span class="icon" data-icon="external-link" data-icon-size="14"></span>
-                  </a>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>RSSBird</title>
+        <link rel="stylesheet" href="reader.css" />
+        <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    </head>
+    <body>
+        <div class="app-shell">
+            <header class="toolbar">
+                <div class="toolbar-group">
+                    <button
+                        id="btn-refresh"
+                        class="tb-btn tb-btn-primary"
+                        title="Refresh feeds (r)"
+                    >
+                        <span
+                            class="icon"
+                            data-icon="refresh-cw"
+                            data-icon-size="14"
+                        ></span>
+                        <span>Get Feeds</span>
+                    </button>
+                    <button
+                        id="btn-mark-all-read"
+                        class="tb-btn"
+                        title="Mark all items in current view as read"
+                    >
+                        <span
+                            class="icon"
+                            data-icon="check-check"
+                            data-icon-size="14"
+                        ></span>
+                        <span>Mark All Read</span>
+                    </button>
                 </div>
-              </div>
-              <div class="article-meta">
-                <span id="article-feed" class="meta-feed"></span>
-                <span id="article-author" class="meta-author"></span>
-                <time id="article-date" class="meta-date"></time>
-              </div>
+
+                <div
+                    class="toolbar-group filter-group"
+                    role="group"
+                    aria-label="Filter by read status"
+                >
+                    <button class="filter-pill" data-filter="all">All</button>
+                    <button class="filter-pill active" data-filter="unread">
+                        Unread
+                    </button>
+                    <button class="filter-pill" data-filter="read">Read</button>
+                </div>
+
+                <div class="toolbar-group toolbar-search">
+                    <input
+                        id="search-input"
+                        type="search"
+                        placeholder="Quick Filter articles..."
+                        aria-label="Quick Filter articles"
+                    />
+                </div>
+
+                <div class="toolbar-group toolbar-right">
+                    <button
+                        id="btn-theme"
+                        class="tb-btn"
+                        title="Switch theme (System / Light / Dark)"
+                    >
+                        <span
+                            id="theme-icon"
+                            class="icon"
+                            data-icon="monitor"
+                            data-icon-size="14"
+                        ></span>
+                        <span id="theme-label">System</span>
+                    </button>
+                    <button
+                        id="btn-settings"
+                        class="tb-btn"
+                        title="Server Settings"
+                    >
+                        <span
+                            class="icon"
+                            data-icon="settings"
+                            data-icon-size="14"
+                        ></span>
+                        <span>Settings</span>
+                    </button>
+                </div>
             </header>
-            <div id="article-body" class="article-body"></div>
-          </article>
-        </section>
-      </main>
-    </div>
 
-    <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
-      <div class="modal-card">
-        <div class="modal-header">
-          <h2 id="settings-title">Google Reader Account Settings</h2>
-          <button id="btn-close-settings" class="icon-btn" aria-label="Close settings">
-            <span class="icon" data-icon="x" data-icon-size="16"></span>
-          </button>
-        </div>
-        <form id="settings-form" class="modal-body">
-          <label class="field">
-            <span>Server URL</span>
-            <input
-              id="input-url"
-              type="url"
-              placeholder="https://rss.example.com"
-              required
-            />
-            <small>Base URL of your Google Reader server (e.g. Miniflux, FreshRSS, BazQux).</small>
-          </label>
-
-          <label class="field">
-            <span>Username</span>
-            <input id="input-username" type="text" autocomplete="username" required />
-          </label>
-
-          <label class="field">
-            <span>Password / API Password</span>
-            <input
-              id="input-password"
-              type="password"
-              autocomplete="current-password"
-              required
-            />
-            <small>In Miniflux: your user password. In FreshRSS: <strong>Settings → Profile → API management</strong>.</small>
-          </label>
-
-          <div id="settings-feedback" class="settings-feedback hidden"></div>
-
-          <div class="modal-footer">
-            <button type="button" id="btn-test-connection" class="tb-btn">Test Connection</button>
-            <div class="modal-footer-right">
-              <button type="button" id="btn-cancel-settings" class="tb-btn">Cancel</button>
-              <button type="submit" class="tb-btn tb-btn-primary">Save &amp; Connect</button>
+            <div id="status-banner" class="status-banner hidden" role="status">
+                <span id="status-message"></span>
+                <button
+                    id="btn-dismiss-status"
+                    class="icon-btn"
+                    aria-label="Dismiss message"
+                >
+                    <span class="icon" data-icon="x" data-icon-size="14"></span>
+                </button>
             </div>
-          </div>
-        </form>
-      </div>
-    </div>
 
-    <script type="module" src="src/reader.js"></script>
-  </body>
+            <main class="three-pane">
+                <aside
+                    id="folder-pane"
+                    class="pane folder-pane"
+                    aria-label="Categories and Feeds"
+                >
+                    <div class="pane-header">
+                        <span>Feeds</span>
+                    </div>
+                    <nav id="folder-tree" class="folder-tree"></nav>
+                </aside>
+
+                <div
+                    class="splitter"
+                    data-splitter="sidebar"
+                    role="separator"
+                    aria-orientation="vertical"
+                ></div>
+
+                <section
+                    id="list-pane"
+                    class="pane list-pane"
+                    aria-label="Article List"
+                >
+                    <div class="pane-header list-header">
+                        <span id="active-stream-title" class="stream-title"
+                            >All Feeds</span
+                        >
+                        <span id="article-count" class="count-meta"
+                            >0 items</span
+                        >
+                    </div>
+                    <div
+                        id="article-list"
+                        class="article-list"
+                        tabindex="0"
+                    ></div>
+                    <div
+                        id="load-more-container"
+                        class="load-more-container hidden"
+                    >
+                        <button id="btn-load-more" class="tb-btn">
+                            Load more
+                        </button>
+                    </div>
+                </section>
+
+                <div
+                    class="splitter"
+                    data-splitter="list"
+                    role="separator"
+                    aria-orientation="vertical"
+                ></div>
+
+                <section
+                    id="reading-pane"
+                    class="pane reading-pane"
+                    aria-label="Article Reader"
+                >
+                    <div id="reading-empty" class="reading-empty">
+                        <div class="empty-card">
+                            <h2>Select an article to read</h2>
+                            <p>
+                                Use <kbd>j</kbd>/<kbd>k</kbd> or arrow keys to
+                                navigate, <kbd>m</kbd> to toggle read/unread,
+                                and <kbd>r</kbd> to refresh.
+                            </p>
+                        </div>
+                    </div>
+
+                    <article id="article-view" class="article-view hidden">
+                        <header class="article-header">
+                            <div class="article-header-top">
+                                <h1
+                                    id="article-title"
+                                    class="article-title"
+                                ></h1>
+                                <div class="article-actions">
+                                    <button
+                                        id="btn-toggle-read"
+                                        class="tb-btn"
+                                        title="Toggle read/unread (m)"
+                                    >
+                                        Mark as Unread
+                                    </button>
+                                    <a
+                                        id="btn-open-external"
+                                        class="tb-btn tb-btn-primary"
+                                        href="#"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        <span>Open in Browser</span>
+                                        <span
+                                            class="icon"
+                                            data-icon="external-link"
+                                            data-icon-size="14"
+                                        ></span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div class="article-meta">
+                                <span
+                                    id="article-feed"
+                                    class="meta-feed"
+                                ></span>
+                                <span
+                                    id="article-author"
+                                    class="meta-author"
+                                ></span>
+                                <time
+                                    id="article-date"
+                                    class="meta-date"
+                                ></time>
+                            </div>
+                        </header>
+                        <div id="article-body" class="article-body"></div>
+                    </article>
+                </section>
+            </main>
+        </div>
+
+        <div
+            id="settings-modal"
+            class="modal-backdrop hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-title"
+        >
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h2 id="settings-title">Google Reader Account Settings</h2>
+                    <button
+                        id="btn-close-settings"
+                        class="icon-btn"
+                        aria-label="Close settings"
+                    >
+                        <span
+                            class="icon"
+                            data-icon="x"
+                            data-icon-size="16"
+                        ></span>
+                    </button>
+                </div>
+                <form id="settings-form" class="modal-body">
+                    <label class="field">
+                        <span>Server URL</span>
+                        <input
+                            id="input-url"
+                            type="url"
+                            placeholder="https://rss.example.com"
+                            required
+                        />
+                        <small
+                            >Base URL of your Google Reader server (e.g.
+                            Miniflux, FreshRSS, BazQux).</small
+                        >
+                    </label>
+
+                    <label class="field">
+                        <span>Username</span>
+                        <input
+                            id="input-username"
+                            type="text"
+                            autocomplete="username"
+                            required
+                        />
+                    </label>
+
+                    <label class="field">
+                        <span>Password / API Password</span>
+                        <input
+                            id="input-password"
+                            type="password"
+                            autocomplete="current-password"
+                            required
+                        />
+                        <small
+                            >In Miniflux: your user password. In FreshRSS:
+                            <strong>Settings → Profile → API management</strong
+                            >.</small
+                        >
+                    </label>
+
+                    <div
+                        id="settings-feedback"
+                        class="settings-feedback hidden"
+                    ></div>
+
+                    <div class="modal-footer">
+                        <button
+                            type="button"
+                            id="btn-test-connection"
+                            class="tb-btn"
+                        >
+                            Test Connection
+                        </button>
+                        <div class="modal-footer-right">
+                            <button
+                                type="button"
+                                id="btn-cancel-settings"
+                                class="tb-btn"
+                            >
+                                Cancel
+                            </button>
+                            <button type="submit" class="tb-btn tb-btn-primary">
+                                Save &amp; Connect
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script type="module" src="src/reader.js"></script>
+    </body>
 </html>

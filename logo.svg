@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Bird (Lucide "bird", shifted down 8 units) -->
+  <g transform="translate(0 8)" stroke="#0A84FF">
+    <path d="M16 7h.01"/>
+    <path d="M3.4 18H12a8 8 0 0 0 8-8V7a4 4 0 0 0-7.28-2.3L2 20"/>
+    <path d="m20 7 2 .5-2 .5"/>
+    <path d="M10 18v3"/>
+    <path d="M14 17.75V21"/>
+    <path d="M7 18a6 6 0 0 0 3.84-10.61"/>
+  </g>
+  <!-- RSS waves radiating from the beak tip (22, 15.5) -->
+  <g stroke="#F78C1F">
+    <path d="M22 11.5a4 4 0 0 1 4 4"/>
+    <path d="M22 8a7.5 7.5 0 0 1 7.5 7.5"/>
+  </g>
+</svg>

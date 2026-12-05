@@ -23,7 +23,12 @@ const client = new GReaderClient();
 const appState = {
   config: null,
   ui: null,
-  tree: { totalUnread: 0, categories: [], uncategorized: [], feedMap: new Map() },
+  tree: {
+    totalUnread: 0,
+    categories: [],
+    uncategorized: [],
+    feedMap: new Map(),
+  },
   selectedStreamId: READING_LIST_STREAM,
   selectedStreamLabel: "All Feeds",
   readFilter: "unread",
@@ -90,16 +95,24 @@ function setLoading(loading) {
 function applyTheme(theme) {
   const validTheme = THEMES.includes(theme) ? theme : "system";
   document.documentElement.setAttribute("data-theme", validTheme);
-  els.themeIcon.replaceChildren(createLucideIcon(THEME_META[validTheme].icon, 14));
+  els.themeIcon.replaceChildren(
+    createLucideIcon(THEME_META[validTheme].icon, 14),
+  );
   els.themeLabel.textContent = THEME_META[validTheme].label;
 }
 
 function applyPaneWidths(ui) {
   if (ui.sidebarWidth) {
-    document.documentElement.style.setProperty("--sidebar-width", `${ui.sidebarWidth}px`);
+    document.documentElement.style.setProperty(
+      "--sidebar-width",
+      `${ui.sidebarWidth}px`,
+    );
   }
   if (ui.listWidth) {
-    document.documentElement.style.setProperty("--list-width", `${ui.listWidth}px`);
+    document.documentElement.style.setProperty(
+      "--list-width",
+      `${ui.listWidth}px`,
+    );
   }
 }
 
@@ -115,7 +128,8 @@ function formatDate(timestampSec) {
 }
 
 function getArticleUrl(item) {
-  const candidate = item?.canonical?.[0]?.href || item?.alternate?.[0]?.href || "";
+  const candidate =
+    item?.canonical?.[0]?.href || item?.alternate?.[0]?.href || "";
   return sanitizeUrl(candidate, "", false);
 }
 
@@ -124,7 +138,15 @@ function renderFolderTree() {
   const collapsed = new Set(ui.collapsedCategories || []);
   const frag = document.createDocumentFragment();
 
-  const createRow = ({ id, label, unread, icon, isFeed, isCategory, hasChildren }) => {
+  const createRow = ({
+    id,
+    label,
+    unread,
+    icon,
+    isFeed,
+    isCategory,
+    hasChildren,
+  }) => {
     const row = document.createElement("div");
     row.className = "tree-row";
     if (isFeed) row.classList.add("feed-row");
@@ -135,7 +157,12 @@ function renderFolderTree() {
       const chevron = document.createElement("span");
       chevron.className = "tree-chevron";
       if (hasChildren) {
-        chevron.appendChild(createLucideIcon(collapsed.has(id) ? "chevron-right" : "chevron-down", 13));
+        chevron.appendChild(
+          createLucideIcon(
+            collapsed.has(id) ? "chevron-right" : "chevron-down",
+            13,
+          ),
+        );
       }
       chevron.addEventListener("click", async (e) => {
         e.stopPropagation();
@@ -144,7 +171,9 @@ function renderFolderTree() {
         } else {
           collapsed.add(id);
         }
-        appState.ui = await saveUiPrefs({ collapsedCategories: Array.from(collapsed) });
+        appState.ui = await saveUiPrefs({
+          collapsedCategories: Array.from(collapsed),
+        });
         renderFolderTree();
       });
       row.appendChild(chevron);
@@ -152,7 +181,14 @@ function renderFolderTree() {
 
     const iconEl = document.createElement("span");
     iconEl.className = "tree-icon";
-    iconEl.appendChild(createLucideIcon(icon, 14));
+    console.log(icon);
+    if (icon.startsWith("https://")) {
+      const iconImg = document.createElement("img");
+      iconImg.src = icon;
+      iconEl.appendChild(iconImg);
+    } else {
+      iconEl.appendChild(createLucideIcon(icon, 14));
+    }
     row.appendChild(iconEl);
 
     const labelEl = document.createElement("span");
@@ -202,7 +238,7 @@ function renderFolderTree() {
             id: feed.id,
             label: feed.title,
             unread: feed.unread,
-            icon: "rss",
+            icon: feed.iconUrl,
             isFeed: true,
             isCategory: false,
           }),
@@ -217,7 +253,7 @@ function renderFolderTree() {
         id: feed.id,
         label: feed.title,
         unread: feed.unread,
-        icon: "rss",
+        icon: feed.iconUrl,
         isFeed: false,
         isCategory: false,
       }),
@@ -242,7 +278,9 @@ function renderArticleList() {
   if (visible.length === 0) {
     const empty = document.createElement("div");
     empty.className = "list-empty";
-    empty.textContent = appState.isLoading ? "Loading articles..." : "No articles match the current filter.";
+    empty.textContent = appState.isLoading
+      ? "Loading articles..."
+      : "No articles match the current filter.";
     els.articleList.replaceChildren(empty);
   } else {
     const frag = document.createDocumentFragment();
@@ -282,7 +320,9 @@ function renderArticleList() {
 
       const snippet = document.createElement("div");
       snippet.className = "card-snippet";
-      snippet.textContent = stripHtmlTags(item.summary?.content || item.content?.content || "");
+      snippet.textContent = stripHtmlTags(
+        item.summary?.content || item.content?.content || "",
+      );
 
       content.append(top, title, snippet);
       card.append(dotBtn, content);
@@ -339,7 +379,11 @@ async function setItemRead(itemId, read) {
 
   appState.items[index] = withItemReadState(current, read);
   const delta = read ? -1 : 1;
-  appState.tree = adjustTreeUnreadCount(appState.tree, current.origin?.streamId, delta);
+  appState.tree = adjustTreeUnreadCount(
+    appState.tree,
+    current.origin?.streamId,
+    delta,
+  );
 
   renderFolderTree();
   renderArticleList();
@@ -352,7 +396,11 @@ async function setItemRead(itemId, read) {
   } catch (error) {
     // Revert optimistic update on failure
     appState.items[index] = current;
-    appState.tree = adjustTreeUnreadCount(appState.tree, current.origin?.streamId, -delta);
+    appState.tree = adjustTreeUnreadCount(
+      appState.tree,
+      current.origin?.streamId,
+      -delta,
+    );
     renderFolderTree();
     renderArticleList();
     if (appState.selectedItemId === itemId) {
@@ -402,7 +450,9 @@ async function loadStreamItems(append = false) {
       filter: appState.readFilter,
       continuation: append ? appState.continuation : undefined,
     });
-    appState.items = append ? [...appState.items, ...result.items] : result.items;
+    appState.items = append
+      ? [...appState.items, ...result.items]
+      : result.items;
     appState.continuation = result.continuation;
     renderArticleList();
   } catch (error) {
@@ -435,7 +485,10 @@ async function refreshAll() {
     appState.continuation = stream.continuation;
 
     if (client.authToken && client.authToken !== appState.config.authToken) {
-      appState.config = await saveConfig({ ...appState.config, authToken: client.authToken });
+      appState.config = await saveConfig({
+        ...appState.config,
+        authToken: client.authToken,
+      });
     }
 
     renderFolderTree();
@@ -488,11 +541,24 @@ function setupSplitters() {
       const startX = e.clientX;
       const startWidth =
         target === "sidebar"
-          ? parseInt(getComputedStyle(document.documentElement).getPropertyValue("--sidebar-width"), 10)
-          : parseInt(getComputedStyle(document.documentElement).getPropertyValue("--list-width"), 10);
+          ? parseInt(
+              getComputedStyle(document.documentElement).getPropertyValue(
+                "--sidebar-width",
+              ),
+              10,
+            )
+          : parseInt(
+              getComputedStyle(document.documentElement).getPropertyValue(
+                "--list-width",
+              ),
+              10,
+            );
 
       const onMove = (moveEvent) => {
-        const nextWidth = Math.max(170, Math.min(600, startWidth + (moveEvent.clientX - startX)));
+        const nextWidth = Math.max(
+          170,
+          Math.min(600, startWidth + (moveEvent.clientX - startX)),
+        );
         const prop = target === "sidebar" ? "--sidebar-width" : "--list-width";
         document.documentElement.style.setProperty(prop, `${nextWidth}px`);
       };
@@ -502,9 +568,14 @@ function setupSplitters() {
         window.removeEventListener("mousemove", onMove);
         window.removeEventListener("mouseup", onUp);
         const prop = target === "sidebar" ? "--sidebar-width" : "--list-width";
-        const finalWidth = parseInt(getComputedStyle(document.documentElement).getPropertyValue(prop), 10);
+        const finalWidth = parseInt(
+          getComputedStyle(document.documentElement).getPropertyValue(prop),
+          10,
+        );
         appState.ui = await saveUiPrefs(
-          target === "sidebar" ? { sidebarWidth: finalWidth } : { listWidth: finalWidth },
+          target === "sidebar"
+            ? { sidebarWidth: finalWidth }
+            : { listWidth: finalWidth },
         );
       };
 
@@ -603,7 +674,9 @@ function bindEvents() {
     if (tag === "INPUT" || tag === "TEXTAREA") return;
 
     const visible = getVisibleItems();
-    const currentIdx = visible.findIndex((it) => it.id === appState.selectedItemId);
+    const currentIdx = visible.findIndex(
+      (it) => it.id === appState.selectedItemId,
+    );
 
     if (e.key === "j" || e.key === "ArrowDown") {
       e.preventDefault();

@@ -16,8 +16,8 @@
     "scripts": ["background.js"]
   },
   "icons": {
-    "64": "rss.svg",
-    "32": "rss.svg",
-    "16": "rss.svg"
+    "64": "logo.svg",
+    "32": "logo.svg",
+    "16": "logo.svg"
   }
 }

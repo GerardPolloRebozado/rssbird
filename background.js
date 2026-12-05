@@ -2,21 +2,10 @@
 const SPACE_BUTTON_PROPERTIES = {
   title: "RSSBird",
   defaultIcons: {
-    16: "rss.svg",
-    32: "rss.svg",
+    16: "logo.svg",
+    32: "logo.svg",
+    64: "logo.svg",
   },
-  themeIcons: [
-    {
-      dark: "rss-light.svg",
-      light: "rss-dark.svg",
-      size: 16,
-    },
-    {
-      dark: "rss-light.svg",
-      light: "rss-dark.svg",
-      size: 32,
-    },
-  ],
 };
 
 async function ensureRSSSpace() {

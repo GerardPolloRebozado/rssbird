@@ -13,7 +13,9 @@ export function isItemRead(item) {
   if (!item || !Array.isArray(item.categories)) {
     return false;
   }
-  return item.categories.some((cat) => cat === READ_TAG || cat.endsWith("/state/com.google/read"));
+  return item.categories.some(
+    (cat) => cat === READ_TAG || cat.endsWith("/state/com.google/read"),
+  );
 }
 
 export function withItemReadState(item, read) {
@@ -38,7 +40,10 @@ export function buildFolderTree(subscriptions = [], unreadCounts = []) {
     if (!entry || !entry.id) continue;
     const count = Number(entry.count) || 0;
     countMap.set(entry.id, count);
-    if (entry.id === READING_LIST_STREAM || entry.id.endsWith("/state/com.google/reading-list")) {
+    if (
+      entry.id === READING_LIST_STREAM ||
+      entry.id.endsWith("/state/com.google/reading-list")
+    ) {
       readingListUnread = count;
     }
   }
@@ -103,7 +108,10 @@ export function buildFolderTree(subscriptions = [], unreadCounts = []) {
   };
 }
 
-export function filterItems(items = [], { readFilter = "all", searchQuery = "" } = {}) {
+export function filterItems(
+  items = [],
+  { readFilter = "all", searchQuery = "" } = {},
+) {
   const query = searchQuery.trim().toLowerCase();
 
   return items.filter((item) => {
@@ -116,7 +124,9 @@ export function filterItems(items = [], { readFilter = "all", searchQuery = "" }
     const title = (item.title || "").toLowerCase();
     const author = (item.author || "").toLowerCase();
     const feedTitle = (item.origin?.title || "").toLowerCase();
-    const summaryText = stripHtmlTags(item.summary?.content || item.content?.content || "").toLowerCase();
+    const summaryText = stripHtmlTags(
+      item.summary?.content || item.content?.content || "",
+    ).toLowerCase();
 
     return (
       title.includes(query) ||
@@ -143,7 +153,9 @@ export function adjustTreeUnreadCount(tree, streamId, delta) {
 
   const categories = tree.categories.map((cat) => {
     const feeds = cat.feeds.map(updateFeed);
-    const catUnread = touchedCategoryIds.has(cat.id) ? clamp(cat.unread + delta) : cat.unread;
+    const catUnread = touchedCategoryIds.has(cat.id)
+      ? clamp(cat.unread + delta)
+      : cat.unread;
     return { ...cat, unread: catUnread, feeds };
   });
 
