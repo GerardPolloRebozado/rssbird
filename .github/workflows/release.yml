@@ -1,0 +1,27 @@
+name: Release XPI
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build .xpi
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          zip -r "rssbird-${TAG}.xpi" \
+            manifest.json background.js reader.html reader.css favicon.ico logo.svg src
+
+      - name: Attach .xpi to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" "rssbird-${TAG}.xpi" --clobber
