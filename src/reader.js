@@ -75,6 +75,11 @@ const els = {
   btnTestConnection: document.getElementById("btn-test-connection"),
   btnCloseSettings: document.getElementById("btn-close-settings"),
   btnCancelSettings: document.getElementById("btn-cancel-settings"),
+  btnNewCategory: document.getElementById("btn-new-category"),
+  btnCloseNewCategory: document.getElementById("btn-close-new-category"),
+  inputNewCategory: document.getElementById("input-new-category-name"),
+  modalNewCategory: document.getElementById("new-category-modal"),
+  feedbackNewCategory: document.getElementById("new-category-feedback"),
 };
 
 function showStatus(message) {
@@ -532,6 +537,16 @@ function showSettingsFeedback(message, isError = false) {
   els.settingsFeedback.classList.remove("hidden");
 }
 
+function openNewCategoryModal() {
+  els.inputNewCategory.value = "";
+  els.modalNewCategory.classList.remove("hidden");
+  els.feedbackNewCategory.classList.add("hidden");
+}
+
+function closeNewCategoryModal() {
+  els.modalNewCategory.classList.add("hidden");
+}
+
 function setupSplitters() {
   for (const splitter of document.querySelectorAll(".splitter")) {
     splitter.addEventListener("mousedown", (e) => {
@@ -626,6 +641,8 @@ function bindEvents() {
   els.btnSettings.addEventListener("click", openSettingsModal);
   els.btnCloseSettings.addEventListener("click", closeSettingsModal);
   els.btnCancelSettings.addEventListener("click", closeSettingsModal);
+  els.btnNewCategory.addEventListener("click", openNewCategoryModal);
+  els.btnCloseNewCategory.addEventListener("click", closeNewCategoryModal);
 
   els.btnTestConnection.addEventListener("click", async () => {
     try {

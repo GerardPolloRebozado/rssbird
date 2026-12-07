@@ -73,6 +73,18 @@
                         <span id="theme-label">System</span>
                     </button>
                     <button
+                        id="btn-new-category"
+                        class="tb-btn"
+                        title="Create a new category"
+                    >
+                        <span
+                            class="icon"
+                            data-icon="folder-plus-corner"
+                            data-icon-size="14"
+                        ></span>
+                        <span>New category</span>
+                    </button>
+                    <button
                         id="btn-settings"
                         class="tb-btn"
                         title="Server Settings"
@@ -307,6 +319,50 @@
                                 Save &amp; Connect
                             </button>
                         </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div
+            id="new-category-modal"
+            class="modal-backdrop hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="new-category-title"
+        >
+            <div class="modal-card">
+                <div class="modal-header">
+                    <h2 id="new-category-title">Create new category</h2>
+                    <button
+                        id="btn-close-new-category"
+                        class="icon-btn"
+                        aria-label="Close new category"
+                    >
+                        <span
+                            class="icon"
+                            data-icon="x"
+                            data-icon-size="16"
+                        ></span>
+                    </button>
+                </div>
+                <form id="new-category-form" class="modal-body">
+                    <label class="field">
+                        <span>Category name</span>
+                        <input
+                            id="input-new-category-name"
+                            type="text"
+                            required
+                        />
+                    </label>
+                    <div
+                        id="new-category-feedback"
+                        class="new-category-feedback hidden"
+                    ></div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="tb-btn tb-btn-primary">
+                            Add category
+                        </button>
                     </div>
                 </form>
             </div>
