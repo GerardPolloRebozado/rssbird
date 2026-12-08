@@ -75,7 +75,19 @@ const els = {
   btnTestConnection: document.getElementById("btn-test-connection"),
   btnCloseSettings: document.getElementById("btn-close-settings"),
   btnCancelSettings: document.getElementById("btn-cancel-settings"),
+  btnNewFeed: document.getElementById("btn-new-feed"),
+  btnCloseNewFeed: document.getElementById("btn-close-new-feed"),
+  btnCancelNewFeed: document.getElementById("btn-cancel-new-feed"),
+  modalNewFeed: document.getElementById("new-feed-modal"),
+  formNewFeed: document.getElementById("new-feed-form"),
+  inputNewFeedUrl: document.getElementById("input-new-feed-url"),
+  selectNewFeedCategory: document.getElementById("select-new-feed-category"),
+  fieldNewCategory: document.getElementById("field-new-category"),
+  inputNewCategory: document.getElementById("input-new-category-name"),
+  feedbackNewFeed: document.getElementById("new-feed-feedback"),
 };
+
+const NEW_CATEGORY_OPTION = "__new__";
 
 function showStatus(message) {
   els.statusMessage.textContent = message;
@@ -532,6 +544,71 @@ function showSettingsFeedback(message, isError = false) {
   els.settingsFeedback.classList.remove("hidden");
 }
 
+function showNewFeedFeedback(message, isError = false) {
+  els.feedbackNewFeed.textContent = message;
+  els.feedbackNewFeed.classList.toggle("error", isError);
+  els.feedbackNewFeed.classList.remove("hidden");
+}
+
+function syncNewCategoryField() {
+  const isNew = els.selectNewFeedCategory.value === NEW_CATEGORY_OPTION;
+  els.fieldNewCategory.classList.toggle("hidden", !isNew);
+  els.inputNewCategory.required = isNew;
+}
+
+function openNewFeedModal() {
+  els.inputNewFeedUrl.value = "";
+  els.inputNewCategory.value = "";
+  els.feedbackNewFeed.classList.add("hidden");
+
+  // Existing categories come from the current tree, so the user can pick one
+  // or fall back to creating a new one.
+  const options = [
+    new Option("No category", ""),
+    ...appState.tree.categories.map((cat) => new Option(cat.label, cat.label)),
+    new Option("+ New category…", NEW_CATEGORY_OPTION),
+  ];
+  els.selectNewFeedCategory.replaceChildren(...options);
+  els.selectNewFeedCategory.value = "";
+  syncNewCategoryField();
+
+  els.modalNewFeed.classList.remove("hidden");
+  els.inputNewFeedUrl.focus();
+}
+
+function closeNewFeedModal() {
+  els.modalNewFeed.classList.add("hidden");
+}
+
+async function handleNewFeedSubmit(e) {
+  e.preventDefault();
+  const feedUrl = els.inputNewFeedUrl.value.trim();
+  const selected = els.selectNewFeedCategory.value;
+
+  let categoryLabel = "";
+  if (selected === NEW_CATEGORY_OPTION) {
+    categoryLabel = els.inputNewCategory.value.trim();
+    if (!categoryLabel) {
+      showNewFeedFeedback("Enter a name for the new category.", true);
+      return;
+    }
+  } else {
+    categoryLabel = selected;
+  }
+
+  const submitButton = els.formNewFeed.querySelector("button[type=submit]");
+  submitButton.disabled = true;
+  try {
+    await client.subscribeToFeed(feedUrl, categoryLabel);
+    closeNewFeedModal();
+    await refreshAll();
+  } catch (error) {
+    showNewFeedFeedback(`Could not subscribe: ${error.message}`, true);
+  } finally {
+    submitButton.disabled = false;
+  }
+}
+
 function setupSplitters() {
   for (const splitter of document.querySelectorAll(".splitter")) {
     splitter.addEventListener("mousedown", (e) => {
@@ -665,9 +742,19 @@ function bindEvents() {
     }
   });
 
+  els.btnNewFeed.addEventListener("click", openNewFeedModal);
+  els.btnCloseNewFeed.addEventListener("click", closeNewFeedModal);
+  els.btnCancelNewFeed.addEventListener("click", closeNewFeedModal);
+  els.selectNewFeedCategory.addEventListener("change", syncNewCategoryField);
+  els.formNewFeed.addEventListener("submit", handleNewFeedSubmit);
+
   window.addEventListener("keydown", (e) => {
     if (!els.settingsModal.classList.contains("hidden")) {
       if (e.key === "Escape") closeSettingsModal();
+      return;
+    }
+    if (!els.modalNewFeed.classList.contains("hidden")) {
+      if (e.key === "Escape") closeNewFeedModal();
       return;
     }
     const tag = document.activeElement?.tagName;
