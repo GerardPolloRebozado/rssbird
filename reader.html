@@ -73,16 +73,16 @@
                         <span id="theme-label">System</span>
                     </button>
                     <button
-                        id="btn-new-category"
+                        id="btn-new-feed"
                         class="tb-btn"
-                        title="Create a new category"
+                        title="Subscribe to a new rss feed"
                     >
                         <span
                             class="icon"
-                            data-icon="folder-plus-corner"
+                            data-icon="rss"
                             data-icon-size="14"
                         ></span>
-                        <span>New category</span>
+                        <span>New feed</span>
                     </button>
                     <button
                         id="btn-settings"
@@ -324,19 +324,19 @@
             </div>
         </div>
         <div
-            id="new-category-modal"
+            id="new-feed-modal"
             class="modal-backdrop hidden"
             role="dialog"
             aria-modal="true"
-            aria-labelledby="new-category-title"
+            aria-labelledby="new-feed-title"
         >
             <div class="modal-card">
                 <div class="modal-header">
-                    <h2 id="new-category-title">Create new category</h2>
+                    <h2 id="new-feed-title">Subscribe to a new feed</h2>
                     <button
-                        id="btn-close-new-category"
+                        id="btn-close-new-feed"
                         class="icon-btn"
-                        aria-label="Close new category"
+                        aria-label="Close new feed"
                     >
                         <span
                             class="icon"
@@ -345,25 +345,47 @@
                         ></span>
                     </button>
                 </div>
-                <form id="new-category-form" class="modal-body">
+                <form id="new-feed-form" class="modal-body">
                     <label class="field">
-                        <span>Category name</span>
+                        <span>Feed URL</span>
                         <input
-                            id="input-new-category-name"
-                            type="text"
+                            id="input-new-feed-url"
+                            type="url"
+                            placeholder="https://example.com/feed.xml"
                             required
                         />
                     </label>
+
+                    <label class="field">
+                        <span>Category</span>
+                        <select id="select-new-feed-category">
+                            <option value="">No category</option>
+                            <option value="__new__">+ New category…</option>
+                        </select>
+                    </label>
+
+                    <label id="field-new-category" class="field hidden">
+                        <span>New category name</span>
+                        <input id="input-new-category-name" type="text" />
+                    </label>
+
                     <div
-                        id="new-category-feedback"
-                        class="new-category-feedback hidden"
+                        id="new-feed-feedback"
+                        class="settings-feedback hidden"
                     ></div>
 
                     <div class="modal-footer">
                         <div></div>
                         <div class="modal-footer-right">
+                            <button
+                                type="button"
+                                id="btn-cancel-new-feed"
+                                class="tb-btn"
+                            >
+                                Cancel
+                            </button>
                             <button type="submit" class="tb-btn tb-btn-primary">
-                                Add category
+                                Subscribe
                             </button>
                         </div>
                     </div>

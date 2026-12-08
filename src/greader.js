@@ -7,13 +7,14 @@ export const READING_LIST_STREAM = "user/-/state/com.google/reading-list";
 export const LABEL_PREFIX = "user/-/label/";
 
 export function normalizeApiBaseUrl(rawUrl) {
-  const trimmed = String(rawUrl || "").trim().replace(/\/+$/, "");
+  const trimmed = String(rawUrl || "")
+    .trim()
+    .replace(/\/+$/, "");
   if (!trimmed) {
     throw new Error("Server URL is required.");
   }
   return trimmed;
 }
-
 
 export function encodeStreamId(streamId) {
   if (!streamId) {
@@ -93,7 +94,9 @@ export class GReaderClient {
     }
 
     if (!response.ok) {
-      throw new Error(`Login failed (${response.status} ${response.statusText})`);
+      throw new Error(
+        `Login failed (${response.status} ${response.statusText})`,
+      );
     }
 
     const text = await response.text();
@@ -106,7 +109,6 @@ export class GReaderClient {
     this.editToken = "";
     return this.authToken;
   }
-
 
   async request(path, init = {}, retried = false) {
     if (!this.baseUrl) {
@@ -124,13 +126,20 @@ export class GReaderClient {
       headers,
     });
 
-    if (response.status === 401 && !retried && this.username && this.apiPassword) {
+    if (
+      response.status === 401 &&
+      !retried &&
+      this.username &&
+      this.apiPassword
+    ) {
       await this.login();
       return this.request(path, init, true);
     }
 
     if (!response.ok) {
-      throw new Error(`API request failed (${response.status} ${response.statusText})`);
+      throw new Error(
+        `API request failed (${response.status} ${response.statusText})`,
+      );
     }
 
     return response;
@@ -150,13 +159,17 @@ export class GReaderClient {
    * @returns {Promise<Array>}
    */
   async getSubscriptions() {
-    const response = await this.request("/reader/api/0/subscription/list?output=json");
+    const response = await this.request(
+      "/reader/api/0/subscription/list?output=json",
+    );
     const data = await response.json();
     return Array.isArray(data.subscriptions) ? data.subscriptions : [];
   }
 
   async getUnreadCounts() {
-    const response = await this.request("/reader/api/0/unread-count?output=json");
+    const response = await this.request(
+      "/reader/api/0/unread-count?output=json",
+    );
     const data = await response.json();
     return Array.isArray(data.unreadcounts) ? data.unreadcounts : [];
   }
@@ -216,7 +229,10 @@ export class GReaderClient {
     try {
       await submit(false);
     } catch (error) {
-      if (String(error.message).includes("400") || String(error.message).includes("401")) {
+      if (
+        String(error.message).includes("400") ||
+        String(error.message).includes("401")
+      ) {
         await submit(true);
       } else {
         throw error;
@@ -224,7 +240,10 @@ export class GReaderClient {
     }
   }
 
-  async markAllAsRead(streamId = READING_LIST_STREAM, timestampUsec = Date.now() * 1000) {
+  async markAllAsRead(
+    streamId = READING_LIST_STREAM,
+    timestampUsec = Date.now() * 1000,
+  ) {
     const token = await this.getEditToken();
     const body = new URLSearchParams({
       T: token,
@@ -233,6 +252,33 @@ export class GReaderClient {
     });
 
     await this.request("/reader/api/0/mark-all-as-read", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: body.toString(),
+    });
+  }
+
+  /**
+   * Subscribe to a feed URL, optionally placing it in a category (label).
+   * Categories only exist on the server once a feed is filed under them,
+   * so creating a new category and subscribing are the same request.
+   * @param {string} feedUrl
+   * @param {string} [categoryLabel] plain label name, without the prefix
+   */
+  async subscribeToFeed(feedUrl, categoryLabel = "") {
+    const token = await this.getEditToken();
+    const body = new URLSearchParams({
+      T: token,
+      ac: "subscribe",
+      s: `feed/${feedUrl}`,
+    });
+    if (categoryLabel) {
+      body.set("a", `${LABEL_PREFIX}${categoryLabel}`);
+    }
+
+    await this.request("/reader/api/0/subscription/edit", {
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
