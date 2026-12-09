@@ -9,6 +9,52 @@
     </head>
     <body>
         <div class="app-shell">
+            <div
+                id="feed-context-menu"
+                class="context-menu"
+                style="display: none"
+            >
+                <button class="tb-btn">Delete feed</button>
+            </div>
+            <div
+                id="delete-confirmation-modal"
+                class="modal-backdrop hidden"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="delete-confirmation-modal"
+            >
+                <div class="modal-card">
+                    <div class="modal-header">
+                        Are you sure you want to delete the feed?
+                        <button
+                            id="btn-close-delete-confirmation"
+                            class="icon-btn"
+                            aria-label="Close delete confirmation"
+                        >
+                            <span
+                                class="icon"
+                                data-icon="x"
+                                data-icon-size="16"
+                            ></span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        This action cannot be reverted, all publications from
+                        the feed will be deleted
+                        <div class="modal-footer">
+                            <button id="cancel-delete-modal" class="tb-btn">
+                                No
+                            </button>
+                            <button
+                                id="confirm-delete-modal"
+                                class="tb-btn tb-btn-primary"
+                            >
+                                Yes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <header class="toolbar">
                 <div class="toolbar-group">
                     <button

@@ -784,3 +784,10 @@ body {
     display: flex;
     gap: 8px;
 }
+
+.context-menu {
+    position: absolute;
+    text-align: center;
+    background: var(--bg-app);
+    border: 1px solid var(--border-color);
+}

@@ -264,15 +264,15 @@ export class GReaderClient {
    * Subscribe to a feed URL, optionally placing it in a category (label).
    * Categories only exist on the server once a feed is filed under them,
    * so creating a new category and subscribing are the same request.
-   * @param {string} feedUrl
+   * @param {string} identifier If the user is going to subscribe it will be a url if its going to delete it it will be the feed id
    * @param {string} [categoryLabel] plain label name, without the prefix
    */
-  async subscribeToFeed(feedUrl, categoryLabel = "") {
+  async editFeed(identifier, action, categoryLabel = "") {
     const token = await this.getEditToken();
     const body = new URLSearchParams({
       T: token,
-      ac: "subscribe",
-      s: `feed/${feedUrl}`,
+      ac: action,
+      s: `feed/${identifier}`,
     });
     if (categoryLabel) {
       body.set("a", `${LABEL_PREFIX}${categoryLabel}`);
