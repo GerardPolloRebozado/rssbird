@@ -37,6 +37,7 @@ const appState = {
   continuation: null,
   selectedItemId: null,
   isLoading: false,
+  subscriptionToDelete: null,
 };
 
 const els = {
@@ -85,6 +86,17 @@ const els = {
   fieldNewCategory: document.getElementById("field-new-category"),
   inputNewCategory: document.getElementById("input-new-category-name"),
   feedbackNewFeed: document.getElementById("new-feed-feedback"),
+  feedContextMenu: document.getElementById("feed-context-menu"),
+  deleteConfirmationModal: document.getElementById("delete-confirmation-modal"),
+  btnCloseDeleteConfirmation: document.getElementById(
+    "btn-close-delete-confirmation",
+  ),
+  btnCancelDeleteModal: document.getElementById("cancel-delete-modal"),
+  btnConfirmDeleteModal: document.getElementById("confirm-delete-modal"),
+};
+
+document.onclick = () => {
+  els.feedContextMenu.style.display = "none";
 };
 
 const NEW_CATEGORY_OPTION = "__new__";
@@ -145,6 +157,29 @@ function getArticleUrl(item) {
   return sanitizeUrl(candidate, "", false);
 }
 
+function openDeleteConfirmationModal() {
+  els.deleteConfirmationModal.classList.remove("hidden");
+}
+
+function closeDeleteConfirmationModal() {
+  els.deleteConfirmationModal.classList.add("hidden");
+  appState.subscriptionToDelete = null;
+}
+
+els.btnCloseDeleteConfirmation.addEventListener(
+  "click",
+  closeDeleteConfirmationModal,
+);
+els.btnCancelDeleteModal.addEventListener(
+  "click",
+  closeDeleteConfirmationModal,
+);
+els.btnConfirmDeleteModal.addEventListener("click", async () => {
+  await client.editFeed(appState.subscriptionToDelete, "unsubscribe");
+  closeDeleteConfirmationModal();
+  await refreshAll();
+});
+
 function renderFolderTree() {
   const { tree, selectedStreamId, ui } = appState;
   const collapsed = new Set(ui.collapsedCategories || []);
@@ -189,11 +224,21 @@ function renderFolderTree() {
         renderFolderTree();
       });
       row.appendChild(chevron);
+    } else {
+      row.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        els.feedContextMenu.style.display = "block";
+        els.feedContextMenu.style.left = e.pageX + "px";
+        els.feedContextMenu.style.top = e.pageY + "px";
+        els.feedContextMenu.onclick = () => {
+          appState.subscriptionToDelete = id;
+          openDeleteConfirmationModal();
+        };
+      });
     }
 
     const iconEl = document.createElement("span");
     iconEl.className = "tree-icon";
-    console.log(icon);
     if (icon.startsWith("https://")) {
       const iconImg = document.createElement("img");
       iconImg.src = icon;
@@ -599,7 +644,7 @@ async function handleNewFeedSubmit(e) {
   const submitButton = els.formNewFeed.querySelector("button[type=submit]");
   submitButton.disabled = true;
   try {
-    await client.subscribeToFeed(feedUrl, categoryLabel);
+    await client.editFeed(feedUrl, "subscribe", categoryLabel);
     closeNewFeedModal();
     await refreshAll();
   } catch (error) {
